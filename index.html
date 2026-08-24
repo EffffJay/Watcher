@@ -431,12 +431,29 @@ $('debugScanBtn').addEventListener('click', async () => {
   }
 });
 
+// ---------- GATT operation queue ----------
+// Android's Bluetooth stack (which Chrome sits on top of) allows only ONE
+// GATT read/write in flight per device at a time — issuing a second one
+// before the first's promise resolves throws "GATT operation already in
+// progress" (and often surfaces as a generic "Unknown GATT error" too).
+// This page has several independent sources of GATT calls — the status
+// poll, every slider's own throttled sender, color pickers, reset loops,
+// the raw command box — none of which know about each other. Routing
+// every single read/write through this one chain guarantees they run
+// strictly one-at-a-time, in order, regardless of what triggered them.
+let gattChain = Promise.resolve();
+function queueGatt(fn) {
+  const run = gattChain.then(fn, fn); // run next regardless of the previous op's outcome
+  gattChain = run.catch(() => {});    // swallow so one failure doesn't wedge the whole chain
+  return run;
+}
+
 // ---------- status polling ----------
 
 async function refreshStatus() {
   if (!statusChar) return;
   try {
-    const val = await statusChar.readValue();
+    const val = await queueGatt(() => statusChar.readValue());
     const text = new TextDecoder().decode(val);
     const parts = {};
     text.split(';').forEach(kv => {
@@ -472,13 +489,15 @@ async function sendCommand(cmd, opts) {
   if (!commandChar) { toast('Not connected'); return; }
   const data = new TextEncoder().encode(cmd);
   try {
-    if (commandChar.writeValueWithoutResponse && !(opts && opts.reliable)) {
-      await commandChar.writeValueWithoutResponse(data);
-    } else if (commandChar.writeValueWithResponse) {
-      await commandChar.writeValueWithResponse(data);
-    } else {
-      await commandChar.writeValue(data);
-    }
+    await queueGatt(() => {
+      if (commandChar.writeValueWithoutResponse && !(opts && opts.reliable)) {
+        return commandChar.writeValueWithoutResponse(data);
+      } else if (commandChar.writeValueWithResponse) {
+        return commandChar.writeValueWithResponse(data);
+      } else {
+        return commandChar.writeValue(data);
+      }
+    });
     if (opts && opts.log) rawLog('→ ' + cmd);
   } catch (e) {
     console.error('write failed', cmd, e);
