@@ -315,8 +315,14 @@ connBtn.addEventListener('click', async () => {
   try {
     setConnecting(true);
     if (!device) {
+      // Filter by advertised service UUID, not device name. The firmware
+      // calls addServiceUUID() so this UUID is guaranteed to be in the raw
+      // advertising packet; the complete local name is only guaranteed to
+      // land in the scan response, which is a less reliable thing for
+      // Android's BLE scan to have picked up by the time the chooser
+      // renders. Matching on the service UUID sidesteps that entirely.
       device = await navigator.bluetooth.requestDevice({
-        filters: [{ name: DEVICE_NAME }],
+        filters: [{ services: [SERVICE_UUID] }],
         optionalServices: [SERVICE_UUID],
       });
       device.addEventListener('gattserverdisconnected', onDisconnected);
