@@ -149,6 +149,10 @@
     background: #2a1418; border: 1px solid #5a2a30; color: #f0a8ae; border-radius: var(--radius);
     padding: 16px; font-size: 13px; line-height: 1.6;
   }
+  .debugLink {
+    display: block; text-align: center; font-size: 12px; color: var(--accent);
+    padding: 10px 0 2px; text-decoration: underline; background: none; border: none; width: 100%;
+  }
 </style>
 </head>
 <body>
@@ -160,6 +164,8 @@
   </div>
   <button id="connBtn">Connect</button>
 </header>
+
+<button class="debugLink" id="debugScanBtn">Can't find it? Test a broad Bluetooth scan</button>
 
 <main>
   <div id="unsupportedBox" class="unsupported" style="display:none;">
@@ -307,11 +313,17 @@ if (!navigator.bluetooth) {
   connBtn.textContent = 'Unsupported';
 }
 
+let manualDisconnect = false;
+let reconnectAttempts = 0;
+const MAX_RECONNECT_ATTEMPTS = 5;
+
 connBtn.addEventListener('click', async () => {
   if (gattServer && gattServer.connected) {
+    manualDisconnect = true; // this disconnect was requested, not a drop — don't auto-reconnect
     gattServer.disconnect();
     return;
   }
+  reconnectAttempts = 0; // fresh manual attempt, reset any prior backoff count
   try {
     setConnecting(true);
     if (!device) {
@@ -341,6 +353,7 @@ async function doConnect() {
   commandChar = await service.getCharacteristic(COMMAND_UUID);
   statusChar = await service.getCharacteristic(STATUS_UUID);
   setConnected(true);
+  reconnectAttempts = 0;
   await refreshStatus();
   pollTimer = setInterval(refreshStatus, 2500);
   toast('Connected to ' + DEVICE_NAME);
@@ -349,7 +362,36 @@ async function doConnect() {
 function onDisconnected() {
   setConnected(false);
   clearInterval(pollTimer);
-  toast('Disconnected');
+  commandChar = null; // these are now stale — force any in-flight send to fail fast and clearly
+  statusChar = null;
+
+  if (manualDisconnect) {
+    manualDisconnect = false;
+    toast('Disconnected');
+    return;
+  }
+  toast('Connection dropped — reconnecting…');
+  attemptReconnect();
+}
+
+async function attemptReconnect() {
+  if (reconnectAttempts >= MAX_RECONNECT_ATTEMPTS) {
+    connSub.textContent = 'connection lost';
+    toast('Could not reconnect — tap Connect to retry');
+    reconnectAttempts = 0;
+    return;
+  }
+  reconnectAttempts++;
+  const delay = Math.min(1000 * reconnectAttempts, 5000);
+  setConnecting(true);
+  connSub.textContent = `reconnecting (${reconnectAttempts}/${MAX_RECONNECT_ATTEMPTS})…`;
+  await new Promise(r => setTimeout(r, delay));
+  try {
+    await doConnect();
+  } catch (e) {
+    console.error('reconnect attempt failed', e);
+    attemptReconnect();
+  }
 }
 
 function setConnecting(is) {
@@ -364,6 +406,30 @@ function setConnected(is) {
   connBtn.textContent = is ? 'Disconnect' : 'Connect';
   connSub.textContent = is ? 'connected' : 'not connected';
 }
+
+// ---------- debug: unfiltered scan ----------
+// Diagnostic only — opens the picker with no filter at all, so ANY nearby
+// Bluetooth device should show up. If this dialog is also empty, the
+// problem is Android/Chrome not scanning at all (almost always Location
+// services off or Chrome missing Location permission — Android requires
+// both for BLE scanning, unrelated to actual GPS use). If this dialog
+// shows other devices but the real "Connect" button's dialog doesn't show
+// WatcherStaff, the problem is specific to the board/its advertising.
+$('debugScanBtn').addEventListener('click', async () => {
+  if (!navigator.bluetooth) { toast('Web Bluetooth not available in this browser'); return; }
+  try {
+    const d = await navigator.bluetooth.requestDevice({ acceptAllDevices: true });
+    toast('Scan works — picked: ' + (d.name || '(unnamed device)'));
+  } catch (e) {
+    if (e.name === 'NotFoundError') {
+      // User closed the dialog without picking — not itself an error, but
+      // if the dialog was empty when it opened, that's the real signal.
+      toast('Dialog closed with nothing picked — was the list empty, or did you just cancel?');
+    } else {
+      toast('Scan failed: ' + e.message);
+    }
+  }
+});
 
 // ---------- status polling ----------
 
