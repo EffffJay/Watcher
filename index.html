@@ -265,11 +265,11 @@ const ANIMATIONS = [
     color: { r: 'calmR', g: 'calmG', b: 'calmB', rDefault: 40, gDefault: 200, bDefault: 220 },
     params: [
       { key: 'calmBrightness',   label: 'Brightness',   type: 'u8',    min: 0,   max: 255,  step: 1,   default: 255 },
-      { key: 'calmOpenHoldMs',   label: 'Open Hold',     type: 'float', min: 0,   max: 3000, step: 10,  default: 521,  unit: 'ms' },
-      { key: 'calmClosingMs',    label: 'Closing Fade',  type: 'float', min: 100, max: 5000, step: 10,  default: 2211, unit: 'ms' },
-      { key: 'calmClosedHoldMs', label: 'Closed Hold',   type: 'float', min: 0,   max: 3000, step: 10,  default: 336,  unit: 'ms' },
-      { key: 'calmOpeningMs',    label: 'Opening Fade',  type: 'float', min: 100, max: 5000, step: 10,  default: 2198, unit: 'ms' },
-      { key: 'calmRevealBand',   label: 'Reveal Band',   type: 'float', min: 0,   max: 1,    step: 0.01,default: 0.61 },
+      { key: 'calmOpenHoldMs',   label: 'Open Hold',     type: 'float', min: 0,   max: 3000, step: 10,  default: 370,  unit: 'ms' },
+      { key: 'calmClosingMs',    label: 'Closing Fade',  type: 'float', min: 100, max: 5000, step: 10,  default: 1800, unit: 'ms' },
+      { key: 'calmClosedHoldMs', label: 'Closed Hold',   type: 'float', min: 0,   max: 3000, step: 10,  default: 280,  unit: 'ms' },
+      { key: 'calmOpeningMs',    label: 'Opening Fade',  type: 'float', min: 100, max: 5000, step: 10,  default: 2650, unit: 'ms' },
+      { key: 'calmRevealBand',   label: 'Reveal Band',   type: 'float', min: 0,   max: 1,    step: 0.01,default: 0.46 },
     ]
   },
   {
@@ -279,10 +279,10 @@ const ANIMATIONS = [
       { r: 'wrathHotR', g: 'wrathHotG', b: 'wrathHotB', rDefault: 255, gDefault: 180, bDefault: 170, label: 'Hot Center Color' },
     ],
     params: [
-      { key: 'wrathBrightness',  label: 'Brightness',    type: 'u8',    min: 0,    max: 255, step: 1,    default: 145 },
-      { key: 'wrathWhiteness',   label: 'Whiteness',     type: 'float', min: 0,    max: 3,   step: 0.01, default: 1.14 },
+      { key: 'wrathBrightness',  label: 'Brightness',    type: 'u8',    min: 0,    max: 255, step: 1,    default: 161 },
+      { key: 'wrathWhiteness',   label: 'Whiteness',     type: 'float', min: 0,    max: 3,   step: 0.01, default: 0.86 },
       { key: 'wrathCrackleMin',  label: 'Crackle Min',   type: 'u8',    min: 0,    max: 255, step: 1,    default: 137 },
-      { key: 'wrathSpeed',       label: 'Anim Speed',    type: 'float', min: 0.05, max: 3,   step: 0.01, default: 0.71 },
+      { key: 'wrathSpeed',       label: 'Anim Speed',    type: 'float', min: 0.05, max: 3,   step: 0.01, default: 1.05 },
     ]
   },
   {
@@ -306,13 +306,13 @@ const ANIMATIONS = [
     ],
     params: [
       { key: 'regentBrightness',        label: 'Brightness',        type: 'u8',    min: 0,   max: 255, step: 1,   default: 255 },
-      { key: 'regentRestBrightness',    label: 'Rest Brightness',   type: 'u8',    min: 0,   max: 255, step: 1,   default: 255 },
-      { key: 'regentSliverBrightness',  label: 'Sliver Brightness', type: 'u8',    min: 0,   max: 255, step: 1,   default: 217 },
-      { key: 'regentGatherMs',          label: 'Gather',            type: 'float', min: 200, max: 6000,step: 10,  default: 2796, unit: 'ms' },
-      { key: 'regentHoldMs',            label: 'Hold',              type: 'float', min: 0,   max: 3000,step: 10,  default: 727,  unit: 'ms' },
-      { key: 'regentReleaseMs',         label: 'Release',           type: 'float', min: 100, max: 3000,step: 10,  default: 812,  unit: 'ms' },
-      { key: 'regentRecoverMs',         label: 'Recover',           type: 'float', min: 100, max: 4000,step: 10,  default: 1641, unit: 'ms' },
-      { key: 'regentSpeed',             label: 'Anim Speed',        type: 'float', min: 0.05,max: 3,   step: 0.01,default: 0.88 },
+      { key: 'regentRestBrightness',    label: 'Rest Brightness',   type: 'u8',    min: 0,   max: 255, step: 1,   default: 159 },
+      { key: 'regentSliverBrightness',  label: 'Sliver Brightness', type: 'u8',    min: 0,   max: 255, step: 1,   default: 212 },
+      { key: 'regentGatherMs',          label: 'Gather',            type: 'float', min: 200, max: 6000,step: 10,  default: 2800, unit: 'ms' },
+      { key: 'regentHoldMs',            label: 'Hold',              type: 'float', min: 0,   max: 3000,step: 10,  default: 730,  unit: 'ms' },
+      { key: 'regentReleaseMs',         label: 'Release',           type: 'float', min: 100, max: 3000,step: 10,  default: 640,  unit: 'ms' },
+      { key: 'regentRecoverMs',         label: 'Recover',           type: 'float', min: 100, max: 4000,step: 10,  default: 1640, unit: 'ms' },
+      { key: 'regentSpeed',             label: 'Anim Speed',        type: 'float', min: 0.05,max: 3,   step: 0.01,default: 2.32 },
     ]
   },
   {
@@ -334,19 +334,19 @@ const ANIMATIONS = [
       { key: 'ironcladHitMs',      label: 'Heavy Hit',     type: 'float', min: 50,   max: 1500, step: 10,  default: 260,  unit: 'ms' },
       { key: 'ironcladRecoilMs',   label: 'Recoil',        type: 'float', min: 50,   max: 1500, step: 10,  default: 340,  unit: 'ms' },
       { key: 'ironcladHealMs',     label: 'Heal',          type: 'float', min: 100,  max: 4000, step: 10,  default: 1400, unit: 'ms' },
-      { key: 'ironcladSpeed',      label: 'Anim Speed',    type: 'float', min: 0.05, max: 3,    step: 0.01,default: 0.85 },
+      { key: 'ironcladSpeed',      label: 'Anim Speed',    type: 'float', min: 0.05, max: 3,    step: 0.01,default: 1 },
     ]
   },
   {
     key: 'silent', label: 'Silent', accent: '#28c85a',
-    color: { r: 'silentR', g: 'silentG', b: 'silentB', rDefault: 40, gDefault: 200, bDefault: 90 },
-    accentColor: { r: 'silentAccentR', g: 'silentAccentG', b: 'silentAccentB', rDefault: 230, gDefault: 255, bDefault: 210, label: 'Dagger Color' },
+    color: { r: 'silentR', g: 'silentG', b: 'silentB', rDefault: 7, gDefault: 138, bDefault: 0 },
+    accentColor: { r: 'silentAccentR', g: 'silentAccentG', b: 'silentAccentB', rDefault: 167, gDefault: 212, bDefault: 163, label: 'Dagger Color' },
     params: [
       { key: 'silentBrightness', label: 'Brightness',  type: 'u8',    min: 0,   max: 255,  step: 1,  default: 255 },
-      { key: 'silentPoisonMs',   label: 'Poison Build', type: 'float', min: 200, max: 8000, step: 10, default: 2600, unit: 'ms' },
-      { key: 'silentCutMs',      label: 'Cut Duration', type: 'float', min: 30,  max: 1000, step: 10, default: 180,  unit: 'ms' },
-      { key: 'silentCutGapMs',   label: 'Cut Gap',      type: 'float', min: 30,  max: 1000, step: 10, default: 160,  unit: 'ms' },
-      { key: 'silentSpeed',      label: 'Anim Speed',   type: 'float', min: 0.05,max: 3,    step: 0.01,default: 0.9 },
+      { key: 'silentPoisonMs',   label: 'Poison Build', type: 'float', min: 200, max: 8000, step: 10, default: 7750, unit: 'ms' },
+      { key: 'silentCutMs',      label: 'Cut Duration', type: 'float', min: 30,  max: 1000, step: 10, default: 150,  unit: 'ms' },
+      { key: 'silentCutGapMs',   label: 'Cut Gap',      type: 'float', min: 30,  max: 1000, step: 10, default: 70,   unit: 'ms' },
+      { key: 'silentSpeed',      label: 'Anim Speed',   type: 'float', min: 0.05,max: 3,    step: 0.01,default: 1.01 },
     ]
   },
   {
@@ -362,8 +362,8 @@ const ANIMATIONS = [
       { key: 'defectOrbCount',      label: 'Orb Count',      type: 'u8',    min: 1,    max: 3,    step: 1,  default: 3 },
       { key: 'defectOrbRadius',     label: 'Orb Glow Radius',type: 'float', min: 2,    max: 20,   step: 0.1,default: 8 },
       { key: 'defectOrbitRadius',   label: 'Orbit Radius',   type: 'float', min: 5,    max: 40,   step: 0.5,default: 26 },
-      { key: 'defectEvokeMs',       label: 'Evoke Interval', type: 'float', min: 500,  max: 10000,step: 50, default: 3400, unit: 'ms' },
-      { key: 'defectEvokeFlashMs',  label: 'Evoke Flash',    type: 'float', min: 50,   max: 1500, step: 10, default: 260,  unit: 'ms' },
+      { key: 'defectEvokeMs',       label: 'Evoke Interval', type: 'float', min: 500,  max: 10000,step: 50, default: 5500, unit: 'ms' },
+      { key: 'defectEvokeFlashMs',  label: 'Evoke Flash',    type: 'float', min: 50,   max: 1500, step: 10, default: 300,  unit: 'ms' },
       { key: 'defectSpeed',         label: 'Anim Speed',     type: 'float', min: 0.05, max: 3,    step: 0.01,default: 0.85 },
     ]
   },
