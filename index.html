@@ -155,6 +155,21 @@
   }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+  .switchRow { display: flex; align-items: center; gap: 10px; }
+  .switchRow label.switchLabel { flex: 1 1 auto; font-size: 13px; color: var(--text); }
+  .switch { position: relative; display: inline-block; width: 46px; height: 26px; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+  .switchTrack {
+    position: absolute; inset: 0; background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: 999px; transition: background 0.15s, border-color 0.15s; cursor: pointer;
+  }
+  .switchTrack::before {
+    content: ""; position: absolute; width: 20px; height: 20px; left: 2px; top: 2px;
+    background: var(--text-dim); border-radius: 50%; transition: transform 0.15s, background 0.15s;
+  }
+  .switch input:checked + .switchTrack { background: color-mix(in srgb, var(--accent) 35%, var(--panel-2)); border-color: var(--accent); }
+  .switch input:checked + .switchTrack::before { transform: translateX(20px); background: var(--accent); }
+
   .hint { font-size: 11px; color: var(--text-dim); line-height: 1.5; margin-top: 4px; }
   .unsupported {
     background: #2a1418; border: 1px solid #5a2a30; color: #f0a8ae; border-radius: var(--radius);
@@ -219,6 +234,26 @@
     <button id="exportBtn" class="btnSmall" style="min-height:44px; margin-top:8px;">Export settings to clipboard</button>
   </div>
 
+  <div class="card">
+    <h2>Remote Lockouts</h2>
+    <div class="switchRow">
+      <label class="switchLabel" for="secretMenuToggle">Secret Menu Code</label>
+      <label class="switch">
+        <input type="checkbox" id="secretMenuToggle" checked>
+        <span class="switchTrack"></span>
+      </label>
+    </div>
+    <div class="hint">When off, the remote's secret tap/medium sequence does nothing — the hidden stance set can't be triggered from the remote. Still reachable directly from this page's Secret Stances section above, regardless of this setting.</div>
+    <div class="switchRow" style="margin-top:16px;">
+      <label class="switchLabel" for="flashlightCodeToggle">Flashlight Code</label>
+      <label class="switch">
+        <input type="checkbox" id="flashlightCodeToggle" checked>
+        <span class="switchTrack"></span>
+      </label>
+    </div>
+    <div class="hint">When off, the remote's flashlight sequence does nothing. Flashlight itself is still reachable directly from this page's Secret Stances section above.</div>
+  </div>
+
   <div id="animSections"></div>
 
   <details class="animSection" id="rawSection">
@@ -234,7 +269,7 @@
   </details>
 
   <div class="hint" style="text-align:center; padding: 8px 12px 0;">
-    Per-animation parameters are write-only on the firmware side — the board doesn't report tuned values back, so these sliders start at the last-exported tuned defaults each time you reconnect, not necessarily the board's current live values (unless this page set them this session).
+    Per-animation parameters and the Remote Lockouts toggles above are write-only on the firmware side — the board doesn't report tuned values or lockout state back, so these controls start at their defaults each time you reconnect (sliders at the last-exported tuned defaults, both lockouts ON), not necessarily the board's current live state, unless this page set them this session. The lockouts also reset to ON on every power cycle of the main board itself.
   </div>
 </main>
 
@@ -674,6 +709,19 @@ $('globalSpeed').addEventListener('input', (e) => {
 $('globalSpeed').addEventListener('change', (e) => sendCommand(`SPEED=${e.target.value}`));
 
 $('offBtn').addEventListener('click', () => sendCommand('OFF', { log: true }));
+
+// ---------- remote lockouts ----------
+// Dedicated commands rather than SET: — see ble_link.cpp's
+// SECRETMENU=/FLASHLIGHTCODE= handling for why (turning a lockout on
+// while that hidden mode is currently showing also has to exit it).
+// Reliable (write-with-response) since this is a deliberate on/off
+// decision, not something dragged rapidly like a slider.
+$('secretMenuToggle').addEventListener('change', (e) => {
+  sendCommand(`SECRETMENU=${e.target.checked ? 1 : 0}`, { log: true, reliable: true });
+});
+$('flashlightCodeToggle').addEventListener('change', (e) => {
+  sendCommand(`FLASHLIGHTCODE=${e.target.checked ? 1 : 0}`, { log: true, reliable: true });
+});
 
 // ---------- export settings ----------
 //
