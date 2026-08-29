@@ -234,27 +234,29 @@
     <button id="exportBtn" class="btnSmall" style="min-height:44px; margin-top:8px;">Export settings to clipboard</button>
   </div>
 
-  <div class="card">
-    <h2>Remote Lockouts</h2>
-    <div class="switchRow">
-      <label class="switchLabel" for="secretMenuToggle">Secret Menu Code</label>
-      <label class="switch">
-        <input type="checkbox" id="secretMenuToggle" checked>
-        <span class="switchTrack"></span>
-      </label>
-    </div>
-    <div class="hint">When off, the remote's secret tap/medium sequence does nothing — the hidden stance set can't be triggered from the remote. Still reachable directly from this page's Secret Stances section above, regardless of this setting.</div>
-    <div class="switchRow" style="margin-top:16px;">
-      <label class="switchLabel" for="flashlightCodeToggle">Flashlight Code</label>
-      <label class="switch">
-        <input type="checkbox" id="flashlightCodeToggle" checked>
-        <span class="switchTrack"></span>
-      </label>
-    </div>
-    <div class="hint">When off, the remote's flashlight sequence does nothing. Flashlight itself is still reachable directly from this page's Secret Stances section above.</div>
-  </div>
-
   <div id="animSections"></div>
+
+  <details class="animSection" id="lockoutsSection">
+    <summary><span class="dot" style="--dot-color:#d84f5a"></span>Remote Lockouts<span class="chev">▸</span></summary>
+    <div class="body">
+      <div class="switchRow">
+        <label class="switchLabel" for="secretMenuToggle">Secret Menu Code</label>
+        <label class="switch">
+          <input type="checkbox" id="secretMenuToggle" checked>
+          <span class="switchTrack"></span>
+        </label>
+      </div>
+      <div class="hint">When off, the remote's secret tap/medium sequence does nothing — the hidden stance set can't be triggered from the remote. Still reachable directly from this page's Secret Stances section above, regardless of this setting.</div>
+      <div class="switchRow" style="margin-top:16px;">
+        <label class="switchLabel" for="flashlightCodeToggle">Flashlight Code</label>
+        <label class="switch">
+          <input type="checkbox" id="flashlightCodeToggle" checked>
+          <span class="switchTrack"></span>
+        </label>
+      </div>
+      <div class="hint">When off, the remote's flashlight sequence does nothing. Flashlight itself is still reachable directly from this page's Secret Stances section above.</div>
+    </div>
+  </details>
 
   <details class="animSection" id="rawSection">
     <summary><span class="dot" style="--dot-color:#8b93a7"></span>Advanced: raw command<span class="chev">▸</span></summary>
@@ -281,17 +283,22 @@ const COMMAND_UUID = '6e9d0002-4b3a-4f0a-9c2e-4c6a7d9f1a01';
 const STATUS_UUID  = '6e9d0003-4b3a-4f0a-9c2e-4c6a7d9f1a01';
 const DEVICE_NAME  = 'WatcherStaff';
 
+// Secret-stance order (both this row and the ANIMATIONS settings below)
+// reordered 2026-08-29 per Jon's request: Ironclad, Silent, Defect,
+// Regent, Necrobinder, Flashlight - `n` values are unchanged (they're
+// the firmware's Stance enum / STANCE= wire values), only the array
+// position (display order) moved.
 const STANCES = [
   { name: 'OFF',      n: 0, color: '#8b93a7' },
   { name: 'CALM',     n: 1, color: '#28c8dc' },
   { name: 'WRATH',    n: 2, color: '#ba0000' },
   { name: 'DIVINITY', n: 3, color: '#e63cc8' },
-  { name: 'REGENT',   n: 4, color: '#dc6e14', secret: true },
-  { name: 'FLASHLIGHT', n: 5, color: '#e8e8e8', secret: true },
   { name: 'IRONCLAD', n: 6, color: '#c82d0a', secret: true },
   { name: 'SILENT',   n: 7, color: '#28c85a', secret: true },
   { name: 'DEFECT',   n: 8, color: '#5078c8', secret: true },
+  { name: 'REGENT',   n: 4, color: '#dc6e14', secret: true },
   { name: 'NECROBINDER', n: 9, color: '#5a1478', secret: true },
+  { name: 'FLASHLIGHT', n: 5, color: '#e8e8e8', secret: true },
 ];
 
 const ANIMATIONS = [
@@ -331,34 +338,13 @@ const ANIMATIONS = [
       { key: 'divSpeed',      label: 'Anim Speed',   type: 'float', min: 0.05, max: 3,   step: 0.01, default: 0.48 },
     ]
   },
+  // Secret-stance entries below are marked `secret: true` and reordered
+  // 2026-08-29 (Ironclad, Silent, Defect, Regent, Necrobinder, Flashlight)
+  // to match the STANCES row above - the rendering loop further down
+  // groups every `secret: true` entry into one "Secret Stance Settings"
+  // dropdown, in this array order.
   {
-    key: 'regent', label: 'Regent', accent: '#dc6e14',
-    color: { r: 'regentR', g: 'regentG', b: 'regentB', rDefault: 220, gDefault: 110, bDefault: 20 },
-    extraColors: [
-      { r: 'regentStarR', g: 'regentStarG', b: 'regentStarB', rDefault: 80, gDefault: 140, bDefault: 255, label: 'Star Color' },
-      { r: 'regentReleaseR', g: 'regentReleaseG', b: 'regentReleaseB', rDefault: 200, gDefault: 230, bDefault: 255, label: 'Release Sweep Color' },
-      { r: 'regentSliverR', g: 'regentSliverG', b: 'regentSliverB', rDefault: 255, gDefault: 200, bDefault: 30, label: 'Sliver Glow Color' },
-    ],
-    params: [
-      { key: 'regentBrightness',        label: 'Brightness',        type: 'u8',    min: 0,   max: 255, step: 1,   default: 255 },
-      { key: 'regentRestBrightness',    label: 'Rest Brightness',   type: 'u8',    min: 0,   max: 255, step: 1,   default: 159 },
-      { key: 'regentSliverBrightness',  label: 'Sliver Brightness', type: 'u8',    min: 0,   max: 255, step: 1,   default: 212 },
-      { key: 'regentGatherMs',          label: 'Gather',            type: 'float', min: 200, max: 6000,step: 10,  default: 2800, unit: 'ms' },
-      { key: 'regentHoldMs',            label: 'Hold',              type: 'float', min: 0,   max: 3000,step: 10,  default: 730,  unit: 'ms' },
-      { key: 'regentReleaseMs',         label: 'Release',           type: 'float', min: 100, max: 3000,step: 10,  default: 640,  unit: 'ms' },
-      { key: 'regentRecoverMs',         label: 'Recover',           type: 'float', min: 100, max: 4000,step: 10,  default: 1640, unit: 'ms' },
-      { key: 'regentSpeed',             label: 'Anim Speed',        type: 'float', min: 0.05,max: 3,   step: 0.01,default: 2.32 },
-    ]
-  },
-  {
-    key: 'flashlight', label: 'Flashlight', accent: '#e8e8e8',
-    color: { r: 'flashlightR', g: 'flashlightG', b: 'flashlightB', rDefault: 255, gDefault: 255, bDefault: 255 },
-    params: [
-      { key: 'flashlightBrightness', label: 'Brightness', type: 'u8', min: 0, max: 255, step: 1, default: 255 },
-    ]
-  },
-  {
-    key: 'ironclad', label: 'Ironclad', accent: '#c82d0a',
+    key: 'ironclad', label: 'Ironclad', accent: '#c82d0a', secret: true,
     color: { r: 'ironcladR', g: 'ironcladG', b: 'ironcladB', rDefault: 200, gDefault: 45, bDefault: 10 },
     extraColors: [
       { r: 'ironcladHotR', g: 'ironcladHotG', b: 'ironcladHotB', rDefault: 255, gDefault: 235, bDefault: 210, label: 'Heavy Hit Flash Color' },
@@ -373,7 +359,7 @@ const ANIMATIONS = [
     ]
   },
   {
-    key: 'silent', label: 'Silent', accent: '#28c85a',
+    key: 'silent', label: 'Silent', accent: '#28c85a', secret: true,
     color: { r: 'silentR', g: 'silentG', b: 'silentB', rDefault: 7, gDefault: 138, bDefault: 0 },
     accentColor: { r: 'silentAccentR', g: 'silentAccentG', b: 'silentAccentB', rDefault: 167, gDefault: 212, bDefault: 163, label: 'Dagger Color' },
     params: [
@@ -382,10 +368,11 @@ const ANIMATIONS = [
       { key: 'silentCutMs',      label: 'Cut Duration', type: 'float', min: 30,  max: 1000, step: 10, default: 150,  unit: 'ms' },
       { key: 'silentCutGapMs',   label: 'Cut Gap',      type: 'float', min: 30,  max: 1000, step: 10, default: 70,   unit: 'ms' },
       { key: 'silentSpeed',      label: 'Anim Speed',   type: 'float', min: 0.05,max: 3,    step: 0.01,default: 1.01 },
+      { key: 'silentCutIntensity', label: 'Dagger Cut Brightness', type: 'float', min: 0, max: 1, step: 0.01, default: 0.80 },
     ]
   },
   {
-    key: 'defect', label: 'Defect', accent: '#5078c8',
+    key: 'defect', label: 'Defect', accent: '#5078c8', secret: true,
     color: { r: 'defectR', g: 'defectG', b: 'defectB', rDefault: 80, gDefault: 120, bDefault: 200 },
     extraColors: [
       { r: 'defectLightningR', g: 'defectLightningG', b: 'defectLightningB', rDefault: 255, gDefault: 215, bDefault: 40, label: 'Lightning Orb Color' },
@@ -403,7 +390,26 @@ const ANIMATIONS = [
     ]
   },
   {
-    key: 'necrobinder', label: 'Necrobinder', accent: '#5a1478',
+    key: 'regent', label: 'Regent', accent: '#dc6e14', secret: true,
+    color: { r: 'regentR', g: 'regentG', b: 'regentB', rDefault: 220, gDefault: 110, bDefault: 20 },
+    extraColors: [
+      { r: 'regentStarR', g: 'regentStarG', b: 'regentStarB', rDefault: 80, gDefault: 140, bDefault: 255, label: 'Star Color' },
+      { r: 'regentReleaseR', g: 'regentReleaseG', b: 'regentReleaseB', rDefault: 200, gDefault: 230, bDefault: 255, label: 'Release Sweep Color' },
+      { r: 'regentSliverR', g: 'regentSliverG', b: 'regentSliverB', rDefault: 255, gDefault: 200, bDefault: 30, label: 'Sliver Glow Color' },
+    ],
+    params: [
+      { key: 'regentBrightness',        label: 'Brightness',        type: 'u8',    min: 0,   max: 255, step: 1,   default: 255 },
+      { key: 'regentRestBrightness',    label: 'Rest Brightness',   type: 'u8',    min: 0,   max: 255, step: 1,   default: 159 },
+      { key: 'regentSliverBrightness',  label: 'Sliver Brightness', type: 'u8',    min: 0,   max: 255, step: 1,   default: 212 },
+      { key: 'regentGatherMs',          label: 'Gather',            type: 'float', min: 200, max: 6000,step: 10,  default: 2800, unit: 'ms' },
+      { key: 'regentHoldMs',            label: 'Hold',              type: 'float', min: 0,   max: 3000,step: 10,  default: 730,  unit: 'ms' },
+      { key: 'regentReleaseMs',         label: 'Release',           type: 'float', min: 100, max: 3000,step: 10,  default: 640,  unit: 'ms' },
+      { key: 'regentRecoverMs',         label: 'Recover',           type: 'float', min: 100, max: 4000,step: 10,  default: 1640, unit: 'ms' },
+      { key: 'regentSpeed',             label: 'Anim Speed',        type: 'float', min: 0.05,max: 3,   step: 0.01,default: 1 },
+    ]
+  },
+  {
+    key: 'necrobinder', label: 'Necrobinder', accent: '#5a1478', secret: true,
     color: { r: 'necroR', g: 'necroG', b: 'necroB', rDefault: 90, gDefault: 20, bDefault: 120 },
     extraColors: [
       { r: 'necroOstyR', g: 'necroOstyG', b: 'necroOstyB', rDefault: 225, gDefault: 218, bDefault: 195, label: 'Osty Glow Color' },
@@ -424,6 +430,13 @@ const ANIMATIONS = [
       { key: 'necroSwirlDepth',      label: 'Swirl Depth',         type: 'float', min: 0,   max: 1,    step: 0.01,default: 0.2 },
       { key: 'necroCenterX',         label: 'Glow Center X',       type: 'float', min: -40, max: 40,   step: 1,   default: 0 },
       { key: 'necroCenterY',         label: 'Glow Center Y',       type: 'float', min: -10, max: 90,   step: 1,   default: 40 },
+    ]
+  },
+  {
+    key: 'flashlight', label: 'Flashlight', accent: '#e8e8e8', secret: true,
+    color: { r: 'flashlightR', g: 'flashlightG', b: 'flashlightB', rDefault: 255, gDefault: 255, bDefault: 255 },
+    params: [
+      { key: 'flashlightBrightness', label: 'Brightness', type: 'u8', min: 0, max: 255, step: 1, default: 255 },
     ]
   },
 ];
@@ -779,6 +792,26 @@ $('exportBtn').addEventListener('click', async () => {
 
 const animSectionsEl = $('animSections');
 
+// Secret-stance settings sections (Ironclad/Silent/Defect/Regent/
+// Necrobinder/Flashlight - anything with `secret: true` in ANIMATIONS)
+// are grouped into one nested "Secret Stance Settings" dropdown, added
+// 2026-08-29 per Jon's request to group them the same way the stance
+// row above already groups its buttons. Built here (not yet attached to
+// the page) and appended to animSectionsEl only after the forEach loop
+// below finishes, so canon stances (Calm/Wrath/Divinity, appended
+// directly as the loop reaches them) land before it in the DOM - visual
+// order ends up Calm, Wrath, Divinity, then this one dropdown containing
+// all six secret stances in ANIMATIONS' order.
+const secretSettingsWrapper = document.createElement('details');
+secretSettingsWrapper.className = 'animSection';
+secretSettingsWrapper.innerHTML = `
+  <summary style="--dot-color:#5a1478">
+    <span class="dot"></span>Secret Stance Settings<span class="chev">▸</span>
+  </summary>
+  <div class="body" id="secretAnimSectionsBody"></div>
+`;
+const secretAnimSectionsBody = secretSettingsWrapper.querySelector('#secretAnimSectionsBody');
+
 ANIMATIONS.forEach(anim => {
   const details = document.createElement('details');
   details.className = 'animSection';
@@ -794,7 +827,7 @@ ANIMATIONS.forEach(anim => {
       </div>
     </div>
   `;
-  animSectionsEl.appendChild(details);
+  (anim.secret ? secretAnimSectionsBody : animSectionsEl).appendChild(details);
 
   // color picker(s) — every color a stance has (main + any accent/extra
   // colors, added 2026-08-24 day 2 so every stance color is tunable, not
@@ -918,6 +951,11 @@ ANIMATIONS.forEach(anim => {
     toast(anim.label + ' reset to tuned defaults');
   });
 });
+
+// Attach the secret-stance settings dropdown now that it's been filled
+// in by the loop above (see its construction, before the loop, for why
+// this happens last).
+animSectionsEl.appendChild(secretSettingsWrapper);
 
 // ---------- raw command box ----------
 
